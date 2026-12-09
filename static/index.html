@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KERNEL // BREACH — Orbital Tactical OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #03050a;
+      --bg-deck: #070b16;
+      --bg-panel: #0b1122;
+      --bg-elevated: #101933;
+      --line-dim: #19274c;
+      --line-bright: #28427a;
+      --cyan: #00f3ff;
+      --cyan-glow: rgba(0, 243, 255, 0.45);
+      --magenta: #ff007f;
+      --magenta-glow: rgba(255, 0, 127, 0.45);
+      --gold: #ffbe0b;
+      --gold-glow: rgba(255, 190, 11, 0.45);
+      --emerald: #00ff88;
+      --crimson: #ff2a4b;
+      --text-main: #eaf2ff;
+      --text-dim: #7c93c4;
+      --font-display: 'Orbitron', sans-serif;
+      --font-ui: 'Rajdhani', sans-serif;
+      --font-code: 'JetBrains Mono', 'Consolas', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 243, 255, 0.018) 0px,
+          rgba(0, 243, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 58%, rgba(2, 4, 10, 0.72) 100%);
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    header {
+      height: 68px;
+      background: linear-gradient(180deg, #0c1326 0%, #060a14 100%);
+      border-bottom: 2px solid var(--line-bright);
+      box-shadow: 0 4px 28px rgba(0, 243, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 260px;
+      height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      text-shadow: 0 0 16px var(--cyan-glow);
+      line-height: 1.1;
+    }
+    .brand span {
+      color: var(--magenta);
+      text-shadow: 0 0 16px var(--magenta-glow);
+    }
+
+    .brand-sub {
+      font-family: var(--font-code);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .level-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 4px;
+    }
+    .level-tabs::-webkit-scrollbar { height: 4px; }
+    .level-tabs::-webkit-scrollbar-thumb { background: var(--line-bright); }
+
+    .sector-tag {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      background: rgba(255, 190, 11, 0.1);
+      border: 1px solid rgba(255, 190, 11, 0.4);
+      padding: 6px 10px;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      white-space: nowrap;
+    }
+
+    .lvl-btn {
+      position: relative;
+      min-width: 46px;
+      height: 38px;
+      background: var(--bg-elevated);
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: transform 0.12s, background 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .lvl-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      background: #0a1124;
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+      z-index: -1;
+    }
+
+    .lvl-btn:hover {
+      background: var(--cyan);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .lvl-btn.active {
+      background: var(--cyan);
+      color: #030712;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+    .lvl-btn.active::before {
+      background: linear-gradient(135deg, #00f3ff 0%, #0099ff 100%);
+    }
+
+    .lvl-btn.cleared::after {
+      content: "★";
+      font-size: 10px;
+      color: var(--gold);
+    }
+    .lvl-btn.active.cleared::after {
+      color: #030712;
+    }
+
+    .audio-btn {
+      height: 40px;
+      padding: 0 16px;
+      background: var(--line-bright);
+      border: none;
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      position: relative;
+      white-space: nowrap;
+    }
+    .audio-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      background: #091022;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      z-index: -1;
+    }
+    .audio-btn:hover {
+      background: var(--cyan);
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.38fr 1.02fr;
+      min-height: 0;
+    }
+
+    .arena-pane {
+      position: relative;
+      border-right: 2px solid var(--line-bright);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-void);
+      overflow: hidden;
+    }
+
+    .mission-hud {
+      padding: 12px 20px;
+      background: linear-gradient(90deg, rgba(11, 18, 38, 0.96) 0%, rgba(6, 10, 22, 0.92) 100%);
+      border-bottom: 1px solid var(--line-bright);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      z-index: 3;
+    }
+
+    .mission-kicker {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--magenta);
+      text-transform: uppercase;
+    }
+
+    .mission-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+      margin-top: 2px;
+    }
+
+    .mission-brief {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: #b7c9ee;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .hud-readouts {
+      display: flex;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .readout-box {
+      padding: 8px 14px;
+      background: #0a1228;
+      border-left: 3px solid var(--cyan);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .readout-label {
+      font-family: var(--font-code);
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+    }
+    .readout-val {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .readout-box.overclock {
+      border-left-color: var(--gold);
+      background: rgba(255, 190, 11, 0.14);
+      box-shadow: 0 0 20px rgba(255, 190, 11, 0.25);
+    }
+    .readout-box.overclock .readout-val {
+      color: var(--gold);
+      text-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+    }
+
+    .hud-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: var(--cyan);
+      border-style: solid;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .hud-corner.tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+    .hud-corner.tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+    .hud-corner.bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+    .hud-corner.br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+
+    .telemetry-strip {
+      position: absolute;
+      bottom: 14px;
+      left: 52px;
+      font-family: var(--font-code);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: rgba(0, 243, 255, 0.45);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .result-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+      padding: 20px;
+    }
+    .result-overlay.show { display: flex; }
+
+    .result-frame {
+      width: min(500px, 95%);
+      background: var(--cyan);
+      padding: 2px;
+      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      box-shadow: 0 0 50px rgba(0, 243, 255, 0.35);
+      animation: panelPop 0.22s ease-out;
+    }
+    .result-frame.failed {
+      background: var(--crimson);
+      box-shadow: 0 0 50px rgba(255, 42, 75, 0.4);
+    }
+
+    @keyframes panelPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .result-card {
+      background: linear-gradient(180deg, #0c142b 0%, #060a17 100%);
+      padding: 28px 26px;
+      text-align: center;
+      clip-path: polygon(21px 0, 100% 0, 100% calc(100% - 21px), calc(100% - 21px) 100%, 0 100%, 0 21px);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      padding: 6px 20px;
+      background: rgba(0, 243, 255, 0.14);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      margin-bottom: 10px;
+    }
+    .result-frame.failed .rank-badge {
+      background: rgba(255, 42, 75, 0.16);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .stars {
+      font-size: 44px;
+      letter-spacing: 10px;
+      margin: 6px 0 12px;
+      color: var(--gold);
+      text-shadow: 0 0 22px var(--gold-glow);
+    }
+
+    .result-msg {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .result-fb {
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 600;
+      color: #b4c7ec;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .result-metrics {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--cyan);
+      background: rgba(0, 243, 255, 0.06);
+      border: 1px solid var(--line-bright);
+      padding: 8px 12px;
+      margin-bottom: 20px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-deck);
+      min-height: 0;
+    }
+
+    .api-bar {
+      padding: 10px 16px;
+      font-family: var(--font-code);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: #080e1f;
+      border-bottom: 1px solid var(--line-bright);
+      white-space: nowrap;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .api-tag {
+      background: var(--cyan);
+      color: #030712;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      letter-spacing: 1px;
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    }
+
+    .code-shell {
+      flex: 1;
+      position: relative;
+      display: flex;
+      min-height: 0;
+      background: #040711;
+      overflow: hidden;
+    }
+
+    .gutter {
+      width: 52px;
+      padding: 16px 10px 16px 0;
+      text-align: right;
+      font-family: var(--font-code);
+      font-size: 15px;
+      line-height: 26px;
+      color: #3f578a;
+      background: #070c1c;
+      border-right: 2px solid #132042;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .editor-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .active-line-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 26px;
+      top: 16px;
+      background: linear-gradient(90deg, rgba(0, 243, 255, 0.28) 0%, rgba(0, 243, 255, 0.06) 100%);
+      border-left: 4px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      transition: top 0.08s linear, opacity 0.12s;
+    }
+
+    textarea#code {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: #f0f6ff;
+      caret-color: var(--cyan);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px;
+      font-family: var(--font-code);
+      font-size: 15.5px;
+      font-weight: 500;
+      line-height: 26px;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      z-index: 2;
+    }
+
+    .mentor-box {
+      display: none;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, rgba(255, 190, 11, 0.18) 0%, rgba(10, 16, 34, 0.98) 100%);
+      border-top: 2px solid var(--gold);
+      border-left: 5px solid var(--gold);
+      animation: mentorSlide 0.22s ease-out;
+    }
+    .mentor-box.show { display: block; }
+    .mentor-box.tier-2 {
+      background: linear-gradient(90deg, rgba(0, 243, 255, 0.2) 0%, rgba(10, 16, 34, 0.98) 100%);
+      border-top-color: var(--cyan);
+      border-left-color: var(--cyan);
+    }
+
+    .mentor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+    .mentor-box.tier-2 .mentor-head { color: var(--cyan); }
+
+    .mentor-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .mentor-text {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+
+    @keyframes mentorSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .action-bar {
+      padding: 12px 16px;
+      border-top: 2px solid var(--line-bright);
+      background: linear-gradient(180deg, #0b1329 0%, #060a16 100%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-cyber-run {
+      flex: 1.7;
+      height: 52px;
+      position: relative;
+      background: linear-gradient(135deg, #00f3ff 0%, #0088ff 100%);
+      color: #020612;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      box-shadow: 0 0 26px var(--cyan-glow);
+      overflow: hidden;
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .btn-cyber-run::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.45s ease;
+    }
+    .btn-cyber-run:hover::after {
+      left: 140%;
+    }
+    .btn-cyber-run:hover {
+      filter: brightness(1.12);
+    }
+    .btn-cyber-run:active {
+      transform: scale(0.98);
+    }
+    .btn-cyber-run:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .btn-cyber-sec {
+      height: 52px;
+      padding: 0 16px;
+      position: relative;
+      background: var(--line-bright);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-cyber-sec::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      background: #0c142c;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      z-index: -1;
+    }
+    .btn-cyber-sec:hover {
+      background: var(--cyan);
+      color: #ffffff;
+    }
+
+    .btn-cyber-demo {
+      height: 52px;
+      padding: 0 16px;
+      position: relative;
+      background: var(--gold);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+    .btn-cyber-demo::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      background: #1a1405;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      z-index: -1;
+    }
+    .btn-cyber-demo:hover {
+      color: #030712;
+    }
+    .btn-cyber-demo:hover::before {
+      background: var(--gold);
+    }
+
+    .console-wrap {
+      height: 132px;
+      background: #03060e;
+      border-top: 1px solid var(--line-bright);
+      display: flex;
+      flex-direction: column;
+    }
+    .console-header {
+      padding: 4px 16px;
+      background: #070d1d;
+      border-bottom: 1px solid #132042;
+      font-family: var(--font-code);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+    .console {
+      flex: 1;
+      padding: 8px 16px;
+      font-family: var(--font-code);
+      font-size: 12.5px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+    .log-ok { color: var(--emerald); font-weight: 700; }
+    .log-err { color: var(--crimson); font-weight: 700; }
+    .log-info { color: var(--cyan); }
+    .log-muted { color: var(--text-dim); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-block">
+      <div class="brand">KERNEL<span>//</span>BREACH</div>
+      <div class="brand-sub">ETHER-9 DEFENSE OS // PYTHON CORE</div>
+    </div>
+
+    <div class="level-tabs" id="levelTabs"></div>
+
+    <button class="audio-btn" id="soundBtn">AUDIO // ON</button>
+  </header>
+
+  <main>
+    <section class="arena-pane">
+      <div class="mission-hud">
+        <div>
+          <div class="mission-kicker" id="missionKicker">SECTOR 01 // TACTICAL LINK</div>
+          <div class="mission-title" id="missionTitle">ПОДКЛЮЧЕНИЕ К ЯДРУ...</div>
+          <div class="mission-brief" id="missionBrief"></div>
+        </div>
+        <div class="hud-readouts">
+          <div class="readout-box">
+            <span class="readout-label">CORE ENERGY</span>
+            <span class="readout-val" id="energyBadge">100%</span>
+          </div>
+          <div class="readout-box" id="comboBox">
+            <span class="readout-label">CHAIN MULTI</span>
+            <span class="readout-val" id="comboBadge">x0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="hud-corner tl"></div>
+        <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div>
+        <div class="hud-corner br"></div>
+        <div class="telemetry-strip">SYS.GRID // 60FPS // AST-TELEMETRY ACTIVE</div>
+        <canvas id="arenaCanvas"></canvas>
+
+        <div class="result-overlay" id="resultOverlay">
+          <div class="result-frame" id="resultFrame">
+            <div class="result-card" id="resultCard">
+              <div class="rank-badge" id="resRank">RANK S</div>
+              <div class="stars" id="resStars">★★★</div>
+              <div class="result-msg" id="resMsg">СЕКТОР ОЧИЩЕН</div>
+              <div class="result-fb" id="resFeedback"></div>
+              <div class="result-metrics" id="resMetrics"></div>
+              <div class="result-actions">
+                <button class="btn-cyber-sec" id="retryBtn">↺ RETRY</button>
+                <button class="btn-cyber-run" id="nextBtn" style="flex:0 0 230px;">NEXT LEVEL >></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editor-pane">
+      <div class="api-bar">
+        <span class="api-tag">API</span>
+        <span id="apiBar">WAITING FOR SERVER LINK...</span>
+      </div>
+
+      <div class="code-shell">
+        <div class="gutter" id="gutter">01</div>
+        <div class="editor-stage">
+          <div class="active-line-bar" id="activeLineBar"></div>
+          <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+      </div>
+
+      <div class="mentor-box" id="mentorBox">
+        <div class="mentor-head">
+          <span id="mentorTitle">AI MENTOR // LINK</span>
+          <button class="mentor-close" id="mentorClose" title="Скрыть">✕</button>
+        </div>
+        <div class="mentor-text" id="mentorText"></div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-cyber-run" id="runBtn">▶ EXECUTE SCRIPT</button>
+        <button class="btn-cyber-sec" id="resetBtn">↺ RESET</button>
+        <button class="btn-cyber-demo" id="demoBtn" title="Загрузить эталонное решение на 3★">⚡ 3★ DEMO</button>
+      </div>
+
+      <div class="console-wrap">
+        <div class="console-header">
+          <span>TERMINAL // EVENT STREAM</span>
+          <span id="statusTag">SYSTEM READY</span>
+        </div>
+        <div class="console" id="consoleLog"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===================== WEB AUDIO SYNTH =====================
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        return this.ctx;
+      },
+      tone(freq, dur, type = "sawtooth", gainVal = 0.08, endFreq = null) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      },
+      laser(combo = 1) { this.tone(360 + combo * 65, 0.14, "sawtooth", 0.08, 120); },
+      emp() { this.tone(180, 0.22, "triangle", 0.12, 55); },
+      railgun() { this.tone(900, 0.45, "sawtooth", 0.13, 60); this.tone(140, 0.5, "square", 0.09, 35); },
+      collect() { this.tone(520, 0.16, "sine", 0.09, 980); },
+      boot() { this.tone(120, 0.45, "sine", 0.12, 620); },
+      error() { this.tone(150, 0.25, "square", 0.1, 80); },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, "triangle", 0.09), i * 85));
+      }
+    };
+
+    const ROLE_COLORS = {
+      universal: "#00f3ff",
+      striker: "#00f3ff",
+      emp: "#c77dff",
+      collector: "#00ff88"
+    };
+
+    const WEAPON_COLORS = {
+      thermal: "#ff6b35",
+      acid: "#a8ff00",
+      cryo: "#48cae4",
+      emp: "#c77dff"
+    };
+
+    // ===================== SESSION & STATE =====================
+    const SESSION_ID = (() => {
+      let id = localStorage.getItem("kb_session_id");
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : "sess_" + Math.random().toString(36).slice(2));
+        localStorage.setItem("kb_session_id", id);
+      }
+      return id;
+    })();
+
+    let levels = [];
+    let currentLevel = null;
+    let clearedSet = new Set();
+    let isRunning = false;
+    let playbackTimers = [];
+
+    const canvas = document.getElementById("arenaCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const state = {
+      w: 800,
+      h: 500,
+      t: 0,
+      powered: true,
+      overclock: false,
+      overheated: false,
+      slowMo: 0,
+      glitch: 0,
+      shake: 0,
+      bootWave: 0,
+      scanCone: 0,
+      combo: 0,
+      drones: [{ id: "UNIT-01", role: "universal", x: 150, y: 250, baseY: 250, energy: 100, recoil: 0 }],
+      entities: [],
+      beams: [],
+      rings: [],
+      particles: [],
+      floaters: []
+    };
+
+    // ===================== DOM REFS =====================
+    const codeEl = document.getElementById("code");
+    const gutterEl = document.getElementById("gutter");
+    const activeLineBar = document.getElementById("activeLineBar");
+    const consoleLog = document.getElementById("consoleLog");
+    const runBtn = document.getElementById("runBtn");
+    const energyBadge = document.getElementById("energyBadge");
+    const comboBadge = document.getElementById("comboBadge");
+    const comboBox = document.getElementById("comboBox");
+    const statusTag = document.getElementById("statusTag");
+    const resultOverlay = document.getElementById("resultOverlay");
+    const mentorBox = document.getElementById("mentorBox");
+    const mentorTitle = document.getElementById("mentorTitle");
+    const mentorText = document.getElementById("mentorText");
+
+    document.getElementById("mentorClose").onclick = () => mentorBox.classList.remove("show");
+
+    function hideHint() {
+      mentorBox.classList.remove("show", "tier-2");
+    }
+
+    function showHint(hint) {
+      if (!hint) {
+        hideHint();
+        return;
+      }
+      mentorBox.classList.toggle("tier-2", hint.tier >= 2);
+      const badge = hint.tier >= 2 ? "TACTICAL SKELETON" : "DIAGNOSTIC ALERT";
+      mentorTitle.textContent = `AI MENTOR // ${badge} // REPEAT #${hint.repeat_count} — ${hint.title.toUpperCase()}`;
+      mentorText.textContent = hint.text;
+      mentorBox.classList.add("show");
+      SFX.tone(660, 0.14, "sine", 0.06, 880);
+    }
+
+    function logLine(text, cls = "log-muted") {
+      const div = document.createElement("div");
+      div.className = cls;
+      div.textContent = text;
+      consoleLog.appendChild(div);
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    function updateGutter() {
+      const count = codeEl.value.split("\n").length;
+      gutterEl.innerHTML = Array.from({ length: count }, (_, i) => String(i + 1).padStart(2, "0")).join("<br>");
+    }
+
+    function highlightLine(lineNum) {
+      if (!lineNum || lineNum < 1) {
+        activeLineBar.style.opacity = "0";
+        return;
+      }
+      const top = 16 + (lineNum - 1) * 26 - codeEl.scrollTop;
+      activeLineBar.style.top = `${top}px`;
+      activeLineBar.style.opacity = "1";
+    }
+
+    codeEl.addEventListener("input", updateGutter);
+    codeEl.addEventListener("scroll", () => { gutterEl.scrollTop = codeEl.scrollTop; });
+    codeEl.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = codeEl.selectionStart;
+        const end = codeEl.selectionEnd;
+        codeEl.value = codeEl.value.slice(0, s) + "    " + codeEl.value.slice(end);
+        codeEl.selectionStart = codeEl.selectionEnd = s + 4;
+        updateGutter();
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        runCurrentLevel();
+      }
+    });
+
+    // ===================== RESIZE & LAYOUT =====================
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      state.w = rect.width || 800;
+      state.h = rect.height || 500;
+      canvas.width = Math.floor(state.w * dpr);
+      canvas.height = Math.floor(state.h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layoutEntities();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function layoutEntities() {
+      const dCount = state.drones.length;
+      const droneX = Math.max(115, state.w * 0.18);
+      const dTop = dCount > 1 ? 115 : state.h * 0.5;
+      const dStep = dCount > 1 ? Math.max(85, (state.h - 230) / (dCount - 1)) : 0;
+      state.drones.forEach((d, idx) => {
+        d.x = droneX;
+        d.y = dTop + idx * dStep;
+        d.baseY = d.y;
+      });
+
+      const n = state.entities.length;
+      if (!n) return;
+
+      const cols = n > 4 ? 2 : 1;
+      const rows = Math.ceil(n / cols);
+      const startX = state.w * (cols === 2 ? 0.58 : 0.68);
+      const gapX = Math.min(145, state.w * 0.2);
+      const topPad = 92;
+      const availH = Math.max(120, state.h - topPad * 2);
+
+      state.entities.forEach((ent, idx) => {
+        const col = Math.floor(idx / rows);
+        const row = idx % rows;
+        const rowCount = col === cols - 1 ? n - col * rows : rows;
+        const stepY = rowCount > 1 ? availH / (rowCount - 1) : 0;
+        ent.x = startX + col * gapX;
+        ent.y = rowCount > 1 ? topPad + row * stepY : state.h * 0.5;
+        ent.baseY = ent.y;
+      });
+    }
+
+    // ===================== LOAD & RESET LEVEL =====================
+    function loadLevel(lvl, keepCode = false) {
+      clearPlayback();
+      currentLevel = lvl;
+      resultOverlay.classList.remove("show");
+      hideHint();
+
+      const secNum = String(lvl.sector || (lvl.id <= 5 ? 1 : 2)).padStart(2, "0");
+      const lvlNum = String(lvl.id).padStart(2, "0");
+      document.getElementById("missionKicker").textContent = `SECTOR ${secNum} // MISSION ${lvlNum}`;
+      document.getElementById("missionTitle").textContent = lvl.title.toUpperCase();
+      document.getElementById("missionBrief").textContent = lvl.brief;
+      document.getElementById("apiBar").textContent = lvl.api;
+
+      if (!keepCode) {
+        codeEl.value = lvl.starter_code || "";
+        updateGutter();
+      }
+      renderTabs();
+      resetArenaScene();
+      consoleLog.innerHTML = "";
+      logLine(`>> LINK ESTABLISHED: MISSION_${lvlNum} [${lvl.title}]. PRESS [EXECUTE SCRIPT] OR CTRL+ENTER.`, "log-info");
+    }
+
+    function resetArenaScene() {
+      state.powered = (currentLevel.initial_power ?? 100) >= (currentLevel.power_required ?? 100);
+      state.overclock = false;
+      state.overheated = false;
+      state.slowMo = 0;
+      state.glitch = 0;
+      state.shake = 0;
+      state.bootWave = 0;
+      state.scanCone = 0;
+      state.combo = 0;
+      state.beams = [];
+      state.rings = [];
+      state.particles = [];
+      state.floaters = [];
+
+      const droneDefs = currentLevel.drones || [{ id: "UNIT-01", role: "universal" }];
+      state.drones = droneDefs.map((d) => ({
+        id: d.id,
+        role: d.role,
+        x: 150,
+        y: 250,
+        baseY: 250,
+        energy: 100,
+        recoil: 0
+      }));
+
+      state.entities = currentLevel.entities.map((e) => ({
+        id: e.id,
+        type: e.type,
+        shield: e.shield_range ? null : (e.shield || 0),
+        priority: e.priority || null,
+        armor: e.armor || null,
+        isBoss: Boolean(e.is_boss),
+        alive: true,
+        collected: false,
+        hitFlash: 0,
+        x: 0,
+        y: 0,
+        baseY: 0
+      }));
+
+      layoutEntities();
+      updateHud();
+      highlightLine(0);
+    }
+
+    function updateHud() {
+      const mainDrone = state.drones[0];
+      energyBadge.textContent = currentLevel?.energy_enabled ? `${mainDrone.energy}%` : "INF // MAX";
+      comboBadge.textContent = state.overclock ? `OVERCLOCK x${state.combo}` : `x${state.combo}`;
+      comboBox.classList.toggle("overclock", state.overclock);
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("levelTabs");
+      wrap.innerHTML = "";
+      let lastSector = 0;
+      levels.forEach((lvl) => {
+        const sec = lvl.sector || (lvl.id <= 5 ? 1 : 2);
+        if (sec !== lastSector) {
+          const sep = document.createElement("span");
+          sep.className = "sector-tag";
+          sep.textContent = `SEC-0${sec}`;
+          wrap.appendChild(sep);
+          lastSector = sec;
+        }
+        const b = document.createElement("button");
+        b.className = "lvl-btn" +
+          (currentLevel && lvl.id === currentLevel.id ? " active" : "") +
+          (clearedSet.has(lvl.id) ? " cleared" : "");
+        b.textContent = String(lvl.id).padStart(2, "0");
+        b.title = `${lvl.id}. ${lvl.title}`;
+        b.onclick = () => loadLevel(lvl);
+        wrap.appendChild(b);
+      });
+    }
+
+    // ===================== FX HELPERS =====================
+    function spawnParticles(x, y, color, count = 24, speed = 4.6) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = (0.35 + Math.random()) * speed;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.02,
+          size: 2.5 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function addFloater(x, y, text, color = "#00f3ff") {
+      state.floaters.push({ x, y, text, color, life: 1 });
+    }
+
+    function getEntity(id) {
+      return state.entities.find((e) => e.id === id);
+    }
+
+    function getDrone(droneId) {
+      return state.drones.find((d) => d.id === droneId) || state.drones[0];
+    }
+
+    function clearPlayback() {
+      playbackTimers.forEach(clearTimeout);
+      playbackTimers = [];
+      isRunning = false;
+      runBtn.disabled = false;
+      statusTag.textContent = "SYSTEM READY";
+    }
+
+    // ===================== RUN & PLAYBACK =====================
+    async function runCurrentLevel() {
+      if (!currentLevel || isRunning) return;
+      clearPlayback();
+      resetArenaScene();
+      resultOverlay.classList.remove("show");
+      isRunning = true;
+      runBtn.disabled = true;
+      statusTag.textContent = "EXECUTING...";
+      consoleLog.innerHTML = "";
+
+      try {
+        const resp = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            level_id: String(currentLevel.id),
+            code: codeEl.value,
+            session_id: SESSION_ID
+          })
+        });
+        const data = await resp.json();
+
+        if (data.console?.length) {
+          data.console.forEach((line) => logLine(`[STDOUT] ${line}`, "log-muted"));
+        }
+
+        if (data.status === "blocked") {
+          SFX.error();
+          logLine(`[BLOCKED] ${data.error}`, "log-err");
+          showHint(data.hint);
+          showResult(data);
+          clearPlayback();
+          return;
+        }
+
+        for (const ent of state.entities) {
+          if (ent.shield === null) {
+            const firstEmp = data.events.find((ev) => ev.action === "emp_hit" && ev.target === ent.id);
+            if (firstEmp) ent.shield = firstEmp.shield_left + 1;
+          }
+        }
+
+        state.overclock = Boolean(data.overclock_fx);
+        updateHud();
+        playTimeline(data);
+      } catch (err) {
+        SFX.error();
+        logLine(`[NET_ERR] Нет связи с сервером: ${err.message}. Убедись, что окно run.bat открыто!`, "log-err");
+        clearPlayback();
+      }
+    }
+
+    function playTimeline(data) {
+      const events = data.events || [];
+      let delay = 80;
+      const baseStep = data.overclock_fx ? 185 : 270;
+
+      events.forEach((ev) => {
+        const timer = setTimeout(() => applyEvent(ev), delay);
+        playbackTimers.push(timer);
+        delay += ev.fx === "slowmo_finish" ? 560 : baseStep;
+      });
+
+      const endTimer = setTimeout(() => {
+        highlightLine(0);
+        if (data.won) {
+          clearedSet.add(currentLevel.id);
+          renderTabs();
+          SFX.win();
+          logLine(`[VICTORY] ${data.message} // RANK ${data.rank} (${data.stars}/3★)`, "log-ok");
+        } else {
+          SFX.error();
+          logLine(`[FAILED] ${data.message}`, "log-err");
+        }
+        showHint(data.hint);
+        showResult(data);
+        clearPlayback();
+      }, delay + 260);
+      playbackTimers.push(endTimer);
+    }
+
+    function applyEvent(ev) {
+      highlightLine(ev.line);
+      const ent = ev.target ? getEntity(ev.target) : null;
+      const activeDrone = getDrone(ev.drone_id);
+      const dx = activeDrone.x + 32;
+      const dy = activeDrone.y;
+
+      switch (ev.action) {
+        case "activate":
+          if (ev.fx === "station_neon_boot") {
+            state.powered = true;
+            state.bootWave = 1;
+            state.shake = 12;
+            SFX.boot();
+            addFloater(activeDrone.x, activeDrone.y - 50, "REACTOR ONLINE", "#00f3ff");
+            logLine(`[L${ev.line}] Питание станции восстановлено (${ev.power}%)`, "log-info");
+          } else {
+            SFX.error();
+            spawnParticles(activeDrone.x, activeDrone.y, "#ff2a4b", 12, 2.4);
+            addFloater(activeDrone.x, activeDrone.y - 50, "LOW POWER!", "#ff2a4b");
+          }
+          break;
+
+        case "scan_wave":
+          state.scanCone = 1;
+          SFX.tone(420, 0.18, "sine", 0.06, 700);
+          logLine(`[L${ev.line}] Радар-сканирование: обнаружено целей — ${ev.count}`, "log-info");
+          break;
+
+        case "recharge":
+          activeDrone.energy = ev.energy ?? 100;
+          state.rings.push({ x: activeDrone.x, y: activeDrone.y, r: 12, maxR: 85, color: "#00ff88", life: 1 });
+          SFX.collect();
+          addFloater(activeDrone.x, activeDrone.y - 50, "⚡ RECHARGED", "#00ff88");
+          break;
+
+        case "misfire":
+          SFX.error();
+          spawnParticles(dx, dy, "#ffbe0b", 14, 2.8);
+          addFloater(activeDrone.x, activeDrone.y - 45, "NO ENERGY!", "#ffbe0b");
+          logLine(`[L${ev.line}] Осечка (${ev.attempted}): критически низкий заряд!`, "log-err");
+          break;
+
+        case "error_no_power":
+          SFX.error();
+          addFloater(activeDrone.x, activeDrone.y - 45, "OFFLINE // NO POWER", "#ff2a4b");
+          logLine(`[L${ev.line}] Турель обесточена — вызови drone.activate(100)`, "log-err");
+          break;
+
+        case "destroy":
+          if (currentLevel.energy_enabled) activeDrone.energy = Math.max(0, activeDrone.energy - 15);
+          state.combo = ev.combo || state.combo + 1;
+          activeDrone.recoil = 12;
+          state.shake = state.overclock ? 11 : 7;
+          SFX.laser(state.combo);
+          if (ent) {
+            ent.alive = false;
+            const beamColor = state.overclock ? "#ffbe0b" : "#00f3ff";
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: beamColor, width: state.overclock ? 7 : 5, life: 1 });
+            spawnParticles(ent.x, ent.y, "#ff007f", 28, 5.2);
+            spawnParticles(ent.x, ent.y, beamColor, 16, 3.6);
+            addFloater(ent.x, ent.y - 24, `COMBO x${state.combo}`, beamColor);
+          }
+          break;
+
+        case "strike_kill":
+          state.combo = ev.combo || state.combo + 1;
+          activeDrone.recoil = 14;
+          state.shake = ev.fx === "slowmo_finish" ? 20 : 9;
+          if (ev.fx === "slowmo_finish") {
+            state.slowMo = 1;
+            SFX.railgun();
+          } else {
+            SFX.laser(state.combo);
+          }
+          if (ent) {
+            ent.alive = false;
+            const col = WEAPON_COLORS[ev.weapon] || "#00f3ff";
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: col, width: ev.fx === "slowmo_finish" ? 16 : 7, life: 1 });
+            if (ev.fx === "slowmo_finish") {
+              state.rings.push({ x: ent.x, y: ent.y, r: 16, maxR: 180, color: col, life: 1 });
+            }
+            spawnParticles(ent.x, ent.y, col, 32, 5.5);
+            addFloater(ent.x, ent.y - 26, `${ev.weapon.toUpperCase()} HIT!`, col);
+          }
+          break;
+
+        case "emp_hit":
+          if (currentLevel.energy_enabled) activeDrone.energy = Math.max(0, activeDrone.energy - 15);
+          activeDrone.recoil = 8;
+          state.shake = 6;
+          SFX.emp();
+          if (ent) {
+            ent.shield = ev.shield_left;
+            ent.hitFlash = 1;
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#9d4edd", width: 6, life: 1 });
+            state.rings.push({ x: ent.x, y: ent.y, r: 14, maxR: 95, color: "#c77dff", life: 1 });
+            spawnParticles(ent.x, ent.y, "#c77dff", 20, 3.8);
+            const label = ev.shield_left === 0 ? "SHIELD SHATTERED!" : `SHIELD // ${ev.shield_left}`;
+            addFloater(ent.x, ent.y - 38, label, "#c77dff");
+          }
+          break;
+
+        case "railgun_kill":
+          state.slowMo = 1;
+          activeDrone.recoil = 20;
+          state.shake = 20;
+          SFX.railgun();
+          if (ent) {
+            ent.alive = false;
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#ffffff", width: 18, life: 1 });
+            state.rings.push({ x: ent.x, y: ent.y, r: 16, maxR: 185, color: "#00f3ff", life: 1 });
+            spawnParticles(ent.x, ent.y, "#ffffff", 44, 7.5);
+            spawnParticles(ent.x, ent.y, "#00f3ff", 38, 6);
+            addFloater(ent.x, ent.y - 34, "RAILGUN OBLITERATION!", "#ffffff");
+          }
+          break;
+
+        case "collect":
+          if (ent) {
+            ent.collected = true;
+            activeDrone.energy = Math.min(100, activeDrone.energy + 25);
+            SFX.collect();
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#00ff88", width: 4, life: 1 });
+            spawnParticles(ent.x, ent.y, "#00ff88", 18, 3.4);
+            addFloater(ent.x, ent.y - 24, "+ENERGY", "#00ff88");
+          }
+          break;
+
+        case "friendly_fire":
+          state.glitch = 1;
+          state.shake = 14;
+          state.combo = 0;
+          SFX.error();
+          if (ent) {
+            ent.alive = false;
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#ff2a4b", width: 6, life: 1 });
+            spawnParticles(ent.x, ent.y, "#ff2a4b", 26, 4.4);
+            addFloater(ent.x, ent.y - 24, "FRIENDLY FIRE!", "#ff2a4b");
+          }
+          break;
+
+        case "decoy_trap":
+          state.glitch = 1;
+          state.shake = 16;
+          state.combo = 0;
+          SFX.error();
+          if (ent) {
+            ent.alive = false;
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#ff2a4b", width: 6, life: 1 });
+            spawnParticles(ent.x, ent.y, "#ffbe0b", 28, 4.8);
+            addFloater(ent.x, ent.y - 24, "DECOY DETONATED!", "#ff2a4b");
+          }
+          break;
+
+        case "priority_breach":
+          state.glitch = 1;
+          state.shake = 16;
+          SFX.error();
+          addFloater(ent ? ent.x : dx, (ent ? ent.y : dy) - 34, `PRIORITY BREACH P${ev.got} < P${ev.expected}`, "#ff2a4b");
+          logLine(`[L${ev.line}] Прорыв приоритета: атакована P${ev.got}, пока активна P${ev.expected}!`, "log-err");
+          break;
+
+        case "wrong_weapon":
+          SFX.tone(240, 0.14, "square", 0.08, 120);
+          if (ent) {
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#8899bb", width: 3, life: 1 });
+            addFloater(ent.x, ent.y - 30, `ARMOR: ${ent.armor.toUpperCase()}!`, "#ffbe0b");
+          }
+          break;
+
+        case "wrong_role":
+          SFX.error();
+          addFloater(activeDrone.x, activeDrone.y - 46, `INVALID ROLE: ${ev.role.toUpperCase()}`, "#ff2a4b");
+          logLine(`[L${ev.line}] ${activeDrone.id} (${ev.role}) не поддерживает ${ev.attempted}()`, "log-err");
+          break;
+
+        case "ricochet":
+          SFX.tone(820, 0.08, "triangle", 0.07, 1400);
+          if (ent) {
+            state.beams.push({ x1: dx, y1: dy, x2: ent.x, y2: ent.y, color: "#ffbe0b", width: 4, life: 1 });
+            spawnParticles(ent.x - 20, ent.y, "#ffbe0b", 14, 3.4);
+            addFloater(ent.x, ent.y - 32, "RICOCHET // SHIELD", "#ffbe0b");
+          }
+          break;
+
+        case "overheat":
+          state.overheated = true;
+          state.shake = 16;
+          SFX.error();
+          addFloater(activeDrone.x, activeDrone.y - 54, "CRITICAL OVERHEAT // INFINITE LOOP", "#ff2a4b");
+          break;
+      }
+      updateHud();
+    }
+
+    function showResult(data) {
+      const frame = document.getElementById("resultFrame");
+      frame.classList.toggle("failed", !data.won);
+      document.getElementById("resRank").textContent = `RANK // ${data.rank || "F"}`;
+      const s = data.stars || 0;
+      document.getElementById("resStars").textContent = "★".repeat(s) + "☆".repeat(3 - s);
+      document.getElementById("resMsg").textContent = (data.message || data.error || "").toUpperCase();
+      document.getElementById("resFeedback").textContent = (data.feedback || []).join(" ");
+
+      const tel = data.telemetry || {};
+      document.getElementById("resMetrics").textContent =
+        `LINES: ${tel.effective_lines ?? 0}  //  AST DEPTH: ${tel.ast_depth ?? 0}  //  STEPS: ${tel.executed_steps ?? 0}`;
+
+      const nextIdx = levels.findIndex((l) => l.id === currentLevel.id) + 1;
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.style.display = data.won && nextIdx < levels.length ? "inline-block" : "none";
+      resultOverlay.classList.add("show");
+    }
+
+    // ===================== RENDER LOOP (60 FPS AAA HUD) =====================
+    function drawHex(x, y, r, stroke, fill, lineWidth = 2) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const px = x + Math.cos(a) * r;
+        const py = y + Math.sin(a) * r;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function drawTargetReticle(x, y, r, color, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(r + 6, -5);
+        ctx.lineTo(r + 11, 0);
+        ctx.lineTo(r + 6, 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      const dt = state.slowMo > 0 ? 0.35 : 1;
+      state.t += 0.03 * dt;
+      if (state.slowMo > 0) state.slowMo = Math.max(0, state.slowMo - 0.025);
+      if (state.glitch > 0) state.glitch = Math.max(0, state.glitch - 0.045);
+      if (state.shake > 0) state.shake *= 0.85;
+      if (state.bootWave > 0) state.bootWave = Math.max(0, state.bootWave - 0.025);
+      if (state.scanCone > 0) state.scanCone = Math.max(0, state.scanCone - 0.03);
+
+      const leadDrone = state.drones[0] || { x: 150, y: 250 };
+
+      ctx.save();
+      if (state.shake > 0.3) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+      }
+
+      ctx.fillStyle = state.powered ? "#03060f" : "#110409";
+      ctx.fillRect(0, 0, state.w, state.h);
+
+      const gridColor = state.powered ? "rgba(0, 243, 255, 0.055)" : "rgba(255, 42, 75, 0.09)";
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let x = 0; x < state.w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, state.h); ctx.stroke();
+      }
+      for (let y = 0; y < state.h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(state.w, y); ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.fillStyle = state.powered ? "rgba(0, 243, 255, 0.035)" : "rgba(255, 42, 75, 0.05)";
+      ctx.font = "900 72px 'Orbitron', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`SECTOR 0${currentLevel ? (currentLevel.sector || 1) : 1}`, state.w * 0.52, state.h * 0.54);
+      ctx.restore();
+
+      const coreCol = state.powered ? "#00f3ff" : "#ff2a4b";
+      ctx.save();
+      ctx.strokeStyle = coreCol;
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(-40, state.h * 0.5, state.h * 0.36, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.stroke();
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.arc(-40, state.h * 0.5, state.h * 0.32, -Math.PI * 0.4 + Math.sin(state.t * 0.5) * 0.05, Math.PI * 0.4);
+      ctx.stroke();
+      ctx.restore();
+
+      if (state.bootWave > 0) {
+        const radius = (1 - state.bootWave) * Math.max(state.w, state.h);
+        ctx.strokeStyle = `rgba(0, 243, 255, ${state.bootWave})`;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(leadDrone.x, leadDrone.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (state.scanCone > 0) {
+        const grad = ctx.createLinearGradient(leadDrone.x, leadDrone.y, state.w, leadDrone.y);
+        grad.addColorStop(0, `rgba(0, 243, 255, ${0.36 * state.scanCone})`);
+        grad.addColorStop(1, "rgba(0, 243, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(leadDrone.x + 24, leadDrone.y);
+        ctx.lineTo(state.w, leadDrone.y - 250);
+        ctx.lineTo(state.w, leadDrone.y + 250);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      state.drones.forEach((dr, idx) => {
+        if (dr.recoil > 0) dr.recoil *= 0.8;
+        const dx = dr.x - dr.recoil;
+        const dy = dr.baseY + Math.sin(state.t * 1.8 + idx * 1.4) * 5;
+        dr.y = dy;
+
+        const baseCol = ROLE_COLORS[dr.role] || "#00f3ff";
+        const droneColor = state.overheated ? "#ff2a4b" : (state.overclock ? "#ffbe0b" : (state.powered ? baseCol : "#6b3847"));
+
+        if (state.overheated && Math.random() < 0.4) {
+          spawnParticles(dx, dy - 10, "#ff2a4b", 2, 2);
+        }
+
+        ctx.save();
+        if (state.powered) {
+          const flameLen = 18 + Math.sin(state.t * 16 + idx) * 6;
+          const fGrad = ctx.createLinearGradient(dx - 22, dy, dx - 22 - flameLen, dy);
+          fGrad.addColorStop(0, droneColor);
+          fGrad.addColorStop(1, "transparent");
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.moveTo(dx - 20, dy - 6);
+          ctx.lineTo(dx - 20 - flameLen, dy);
+          ctx.lineTo(dx - 20, dy + 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.shadowBlur = state.powered ? 24 : 6;
+        ctx.shadowColor = droneColor;
+
+        ctx.strokeStyle = droneColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 33, state.t + idx, state.t + idx + Math.PI * 1.35);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 26, -state.t * 1.4, -state.t * 1.4 + Math.PI);
+        ctx.stroke();
+
+        drawHex(dx, dy, 21, droneColor, "rgba(8, 16, 36, 0.94)", 2.8);
+        ctx.fillStyle = droneColor;
+        ctx.fillRect(dx + 14, dy - 3, 14, 6);
+        ctx.beginPath();
+        ctx.arc(dx + 3, dy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#a9c1f0";
+        ctx.font = "800 11px 'Orbitron', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dr.id, dx, dy + 48);
+      });
+
+      state.entities.forEach((ent, i) => {
+        if (!ent.alive || ent.collected) return;
+        const ey = ent.baseY + Math.sin(state.t * 2 + i) * 4.5;
+        ent.y = ey;
+        if (ent.hitFlash > 0) ent.hitFlash = Math.max(0, ent.hitFlash - 0.08);
+
+        ctx.save();
+        ctx.textAlign = "center";
+        if (ent.type === "decoy") {
+          ctx.setLineDash([5, 5]);
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = "#ffbe0b";
+          drawHex(ent.x, ey, 20, "#ffbe0b", "rgba(255, 190, 11, 0.08)", 2.2);
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#ffbe0b";
+          ctx.font = "800 10px 'Orbitron', sans-serif";
+          ctx.fillText("DECOY", ent.x, ey + 34);
+        } else if (ent.type === "energy") {
+          ctx.shadowBlur = 22;
+          ctx.shadowColor = "#00ff88";
+          ctx.fillStyle = "rgba(0, 255, 136, 0.2)";
+          ctx.strokeStyle = "#00ff88";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(ent.x, ey, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          drawTargetReticle(ent.x, ey, 16, "#00ff88", -state.t * 0.8);
+          ctx.fillStyle = "#00ff88";
+          ctx.font = "bold 14px 'Orbitron', sans-serif";
+          ctx.fillText("⚡", ent.x, ey + 5);
+        } else {
+          const isHeavy = ent.isBoss || ent.type === "tank";
+          const r = ent.isBoss ? 36 : (isHeavy ? 25 : 20);
+          const col = ent.hitFlash > 0 ? "#ffffff" : (isHeavy ? "#ff6b35" : "#ff007f");
+          ctx.shadowBlur = 22;
+          ctx.shadowColor = col;
+          drawHex(ent.x, ey, r, col, "rgba(28, 7, 20, 0.92)", 2.8);
+          drawTargetReticle(ent.x, ey, r, col, state.t * 0.7 + i);
+
+          if (ent.shield === null || ent.shield > 0) {
+            ctx.shadowColor = "#c77dff";
+            drawHex(ent.x, ey, r + 10, "#c77dff", "rgba(157, 78, 221, 0.16)", 2.2);
+            ctx.fillStyle = "#e0aaff";
+            ctx.font = "800 11px 'Orbitron', sans-serif";
+            ctx.fillText(`SHD ${ent.shield === null ? "?" : ent.shield}`, ent.x, ey - r - 15);
+          }
+
+          if (ent.priority && currentLevel?.enforce_order) {
+            ctx.fillStyle = "#ffbe0b";
+            ctx.font = "900 13px 'Orbitron', sans-serif";
+            ctx.fillText(`P${ent.priority}`, ent.x, ey + 5);
+          }
+          if (ent.armor) {
+            ctx.fillStyle = "#9be7ff";
+            ctx.font = "800 10px 'Orbitron', sans-serif";
+            ctx.fillText(`[${ent.armor.toUpperCase()}]`, ent.x, ey - r - (ent.shield ? 30 : 12));
+          }
+
+          ctx.fillStyle = "#ffd6e6";
+          ctx.font = "700 10px 'Orbitron', sans-serif";
+          ctx.fillText(ent.type.toUpperCase(), ent.x, ey + r + 20);
+        }
+        ctx.restore();
+      });
+
+      state.beams = state.beams.filter((b) => {
+        b.life -= 0.07 * dt;
+        if (b.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = b.life;
+        ctx.shadowBlur = 24;
+        ctx.shadowColor = b.color;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = b.width * b.life;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1.5, b.width * b.life * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.restore();
+        return true;
+      });
+
+      state.rings = state.rings.filter((rg) => {
+        rg.life -= 0.04 * dt;
+        rg.r += (rg.maxR - rg.r) * 0.14 * dt;
+        if (rg.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = rg.life;
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        return true;
+      });
+
+      state.particles = state.particles.filter((p) => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.restore();
+        return true;
+      });
+
+      state.floaters = state.floaters.filter((f) => {
+        f.y -= 1.0 * dt;
+        f.life -= 0.02 * dt;
+        if (f.life <= 0) return false;
+        ctx.save();
+        ctx.globalAlpha = f.life;
+        ctx.fillStyle = f.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = f.color;
+        ctx.font = "900 14px 'Orbitron', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+        return true;
+      });
+
+      if (state.glitch > 0) {
+        ctx.fillStyle = `rgba(255, 0, 127, ${state.glitch * 0.24})`;
+        ctx.fillRect(0, 0, state.w, state.h);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(render);
+    }
+
+    // ===================== BUTTONS & INIT =====================
+    runBtn.onclick = runCurrentLevel;
+    document.getElementById("resetBtn").onclick = () => currentLevel && loadLevel(currentLevel, false);
+    document.getElementById("demoBtn").onclick = () => {
+      if (!currentLevel || !currentLevel.demo_code) return;
+      codeEl.value = currentLevel.demo_code;
+      updateGutter();
+      logLine(">> LOADED 3★ REFERENCE ALGORITHM. HIT [EXECUTE SCRIPT] OR CTRL+ENTER.", "log-info");
+    };
+    document.getElementById("retryBtn").onclick = () => {
+      resultOverlay.classList.remove("show");
+      resetArenaScene();
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      const idx = levels.findIndex((l) => l.id === currentLevel.id);
+      if (idx >= 0 && idx + 1 < levels.length) loadLevel(levels[idx + 1]);
+    };
+    document.getElementById("soundBtn").onclick = (e) => {
+      SFX.enabled = !SFX.enabled;
+      e.target.textContent = SFX.enabled ? "AUDIO // ON" : "AUDIO // OFF";
+    };
+
+    async function connectToKernel() {
+      if (window.location.protocol === "file:") {
+        document.getElementById("missionTitle").textContent = "ЗАПУСТИ СЕРВЕР (RUN.BAT)";
+        document.getElementById("missionBrief").textContent =
+          "Файл открыт напрямую без Python-сервера. Запусти run.bat в папке kernel_breach и открой http://127.0.0.1:8000";
+        document.getElementById("apiBar").textContent = "OFFLINE // OPEN http://127.0.0.1:8000";
+        logLine("[OFFLINE] Ты открыл static/index.html двойным кликом напрямую.", "log-err");
+        logLine(">> Запусти run.bat из папки kernel_breach и перейди по адресу http://127.0.0.1:8000", "log-info");
+        return;
+      }
+
+      try {
+        const resp = await fetch("/api/levels");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        levels = await resp.json();
+        if (levels.length) {
+          loadLevel(levels[0]);
+        }
+      } catch (err) {
+        document.getElementById("missionTitle").textContent = "ОЖИДАНИЕ СЕРВЕРА PYTHON...";
+        document.getElementById("missionBrief").textContent =
+          "Запусти run.bat в папке kernel_breach — подключение произойдёт автоматически.";
+        logLine(`[CONNECTING] Нет ответа от /api/levels (${err.message}). Повтор через 2 сек...`, "log-err");
+        setTimeout(connectToKernel, 2000);
+      }
+    }
+
+    (function init() {
+      resizeCanvas();
+      requestAnimationFrame(render);
+      connectToKernel();
+    })();
+  </script>
+</body>
+</html>
