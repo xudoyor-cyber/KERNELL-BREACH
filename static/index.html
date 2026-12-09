@@ -8,6 +8,37 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <style>
+    .author-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 10px;
+      padding: 2px 8px;
+      font-family: var(--font-code);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      background: rgba(255, 190, 11, 0.1);
+      border: 1px solid rgba(255, 190, 11, 0.35);
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    }
+
+    .author-watermark {
+      position: fixed;
+      bottom: 8px;
+      right: 16px;
+      z-index: 50;
+      font-family: var(--font-code);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: rgba(0, 243, 255, 0.55);
+      background: rgba(4, 7, 17, 0.85);
+      border-right: 2px solid var(--cyan);
+      padding: 3px 10px;
+      pointer-events: none;
+    }
     :root {
       --bg-void: #03050a;
       --bg-deck: #070b16;
@@ -746,7 +777,10 @@
   <header>
     <div class="brand-block">
       <div class="brand">KERNEL<span>//</span>BREACH</div>
-      <div class="brand-sub">ETHER-9 DEFENSE OS // PYTHON CORE</div>
+      <div class="brand-sub">
+        ETHER-9 DEFENSE OS // PYTHON CORE
+        <span class="author-badge">DEV: SIROJIDDINOV XUDOYOR DABRONOVICH</span>
+      </div>
     </div>
 
     <div class="level-tabs" id="levelTabs"></div>
@@ -837,6 +871,7 @@
       </div>
     </section>
   </main>
+  <div class="author-watermark">ARCH // SIROJIDDINOV XUDOYOR DABRONOVICH © 2026</div>
 
   <script>
     // ===================== WEB AUDIO SYNTH =====================
