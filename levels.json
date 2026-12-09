@@ -1,0 +1,497 @@
+{
+  "1": {
+    "id": 1,
+    "sector": 1,
+    "title": "Холодный старт",
+    "power_required": 100,
+    "initial_power": 0,
+    "energy_enabled": false,
+    "max_steps": 50,
+    "grading": {
+      "required_ast": [],
+      "max_lines_for_3_stars": 4
+    },
+    "entities": [
+      {
+        "id": "bug_1",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      }
+    ]
+  },
+  "2": {
+    "id": 2,
+    "sector": 1,
+    "title": "Шквал огня",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "max_steps": 100,
+    "grading": {
+      "required_ast": [
+        "For"
+      ],
+      "max_lines_for_3_stars": 3
+    },
+    "entities": [
+      {
+        "id": "bug_1",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "bug_2",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "bug_3",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "bug_4",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "bug_5",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "bug_6",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      }
+    ]
+  },
+  "3": {
+    "id": 3,
+    "sector": 1,
+    "title": "Свой — Чужой",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "max_steps": 150,
+    "grading": {
+      "required_ast": [
+        "For",
+        "If"
+      ],
+      "max_lines_for_3_stars": 6
+    },
+    "entities": [
+      {
+        "id": "e1",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "c1",
+        "type": "energy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "e2",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "e3",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "c2",
+        "type": "energy",
+        "hp": 1,
+        "shield": 0
+      }
+    ]
+  },
+  "4": {
+    "id": 4,
+    "sector": 1,
+    "title": "Взлом Джаггернаута",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "max_steps": 120,
+    "grading": {
+      "required_ast": [
+        "While"
+      ],
+      "max_lines_for_3_stars": 4
+    },
+    "entities": [
+      {
+        "id": "boss_1",
+        "type": "juggernaut",
+        "hp": 1,
+        "shield_range": [
+          4,
+          9
+        ],
+        "is_boss": true
+      }
+    ]
+  },
+  "5": {
+    "id": 5,
+    "sector": 1,
+    "title": "Осада шлюза",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": true,
+    "max_steps": 250,
+    "grading": {
+      "required_ast": [
+        "For",
+        "If",
+        "While"
+      ],
+      "max_lines_for_3_stars": 14
+    },
+    "entities": [
+      {
+        "id": "s1",
+        "type": "swarmer",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "t1",
+        "type": "tank",
+        "hp": 1,
+        "shield": 3
+      },
+      {
+        "id": "s2",
+        "type": "swarmer",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "t2",
+        "type": "tank",
+        "hp": 1,
+        "shield": 2
+      },
+      {
+        "id": "c1",
+        "type": "energy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "s3",
+        "type": "swarmer",
+        "hp": 1,
+        "shield": 0
+      }
+    ]
+  },
+  "6": {
+    "id": 6,
+    "sector": 2,
+    "title": "Фильтр угроз",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "max_steps": 150,
+    "grading": {
+      "required_ast": [
+        "ListComp"
+      ],
+      "max_lines_for_3_stars": 4
+    },
+    "entities": [
+      {
+        "id": "e1",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "d1",
+        "type": "decoy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "e2",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "d2",
+        "type": "decoy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "e3",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "e4",
+        "type": "enemy",
+        "hp": 1,
+        "shield": 0
+      }
+    ]
+  },
+  "7": {
+    "id": 7,
+    "sector": 2,
+    "title": "Протокол приоритета",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "enforce_order": "priority_desc",
+    "max_steps": 150,
+    "grading": {
+      "required_ast": [
+        "For",
+        "Lambda"
+      ],
+      "max_lines_for_3_stars": 4
+    },
+    "entities": [
+      {
+        "id": "p1",
+        "type": "enemy",
+        "hp": 1,
+        "priority": 2
+      },
+      {
+        "id": "p2",
+        "type": "enemy",
+        "hp": 1,
+        "priority": 5
+      },
+      {
+        "id": "p3",
+        "type": "enemy",
+        "hp": 1,
+        "priority": 1
+      },
+      {
+        "id": "p4",
+        "type": "enemy",
+        "hp": 1,
+        "priority": 4
+      },
+      {
+        "id": "p5",
+        "type": "enemy",
+        "hp": 1,
+        "priority": 3
+      }
+    ]
+  },
+  "8": {
+    "id": 8,
+    "sector": 2,
+    "title": "Матрица уязвимостей",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "max_steps": 160,
+    "grading": {
+      "required_ast": [
+        "For",
+        "Dict"
+      ],
+      "max_lines_for_3_stars": 8
+    },
+    "entities": [
+      {
+        "id": "a1",
+        "type": "enemy",
+        "hp": 1,
+        "armor": "ice"
+      },
+      {
+        "id": "a2",
+        "type": "enemy",
+        "hp": 1,
+        "armor": "metal"
+      },
+      {
+        "id": "a3",
+        "type": "enemy",
+        "hp": 1,
+        "armor": "bio"
+      },
+      {
+        "id": "a4",
+        "type": "enemy",
+        "hp": 1,
+        "armor": "plasma"
+      }
+    ]
+  },
+  "9": {
+    "id": 9,
+    "sector": 2,
+    "title": "Синхронизация роя",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "max_steps": 220,
+    "drones": [
+      {
+        "id": "UNIT-STR",
+        "role": "striker"
+      },
+      {
+        "id": "UNIT-EMP",
+        "role": "emp"
+      },
+      {
+        "id": "UNIT-COL",
+        "role": "collector"
+      }
+    ],
+    "grading": {
+      "required_ast": [
+        "For",
+        "If",
+        "While"
+      ],
+      "max_lines_for_3_stars": 11
+    },
+    "entities": [
+      {
+        "id": "s1",
+        "type": "swarmer",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "t1",
+        "type": "tank",
+        "hp": 1,
+        "shield": 2
+      },
+      {
+        "id": "c1",
+        "type": "energy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "t2",
+        "type": "tank",
+        "hp": 1,
+        "shield": 3
+      },
+      {
+        "id": "c2",
+        "type": "energy",
+        "hp": 1,
+        "shield": 0
+      },
+      {
+        "id": "s2",
+        "type": "swarmer",
+        "hp": 1,
+        "shield": 0
+      }
+    ]
+  },
+  "10": {
+    "id": 10,
+    "sector": 2,
+    "title": "Шторм Роя (Босс Сектора 2)",
+    "power_required": 100,
+    "initial_power": 100,
+    "energy_enabled": false,
+    "enforce_order": "priority_desc",
+    "max_steps": 300,
+    "drones": [
+      {
+        "id": "UNIT-STR",
+        "role": "striker"
+      },
+      {
+        "id": "UNIT-EMP",
+        "role": "emp"
+      },
+      {
+        "id": "UNIT-COL",
+        "role": "collector"
+      }
+    ],
+    "grading": {
+      "required_ast": [
+        "ListComp",
+        "Lambda",
+        "Dict",
+        "For"
+      ],
+      "max_lines_for_3_stars": 14
+    },
+    "entities": [
+      {
+        "id": "d1",
+        "type": "decoy",
+        "hp": 1,
+        "priority": 8
+      },
+      {
+        "id": "c1",
+        "type": "energy",
+        "hp": 1,
+        "priority": 1
+      },
+      {
+        "id": "s1",
+        "type": "swarmer",
+        "hp": 1,
+        "priority": 3,
+        "armor": "bio"
+      },
+      {
+        "id": "t1",
+        "type": "tank",
+        "hp": 1,
+        "shield": 2,
+        "priority": 9,
+        "armor": "metal"
+      },
+      {
+        "id": "s2",
+        "type": "swarmer",
+        "hp": 1,
+        "priority": 6,
+        "armor": "ice"
+      },
+      {
+        "id": "boss_2",
+        "type": "juggernaut",
+        "hp": 1,
+        "shield": 3,
+        "priority": 10,
+        "armor": "plasma",
+        "is_boss": true
+      }
+    ]
+  }
+}
